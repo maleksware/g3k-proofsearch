@@ -10,69 +10,58 @@ val propositionalRules: List<DischargingRule> = listOf(
 
 val modalDischargingRules: List<DischargingRule> = listOf(
     RightBox,
-    // LeftDiamond,
+    LeftDiamond,
 )
 
 val modalGeneratingRules: List<GeneratingRule> = listOf(
     LeftBox,
-    // RightDiamond,
+    RightDiamond,
 )
 
 val frameRules: List<GeneratingRule> = listOf() // to be added as extensions
 
-val rules = buildList {
+val dischargingRules: List<DischargingRule> = buildList {
     addAll(propositionalRules)
     addAll(modalDischargingRules)
+}
+
+val generatingRules: List<GeneratingRule> = buildList {
     addAll(modalGeneratingRules)
     addAll(frameRules)
 }
 
-
 fun findProof(sequent: Sequent): ProofTree? {
     if (sequent.isInitial()) return ProofTree(sequent, mutableListOf())
-    for (rule in rules) {
-        when (rule) {
-            is DischargingRule -> {
-                // Apply to any target and prove recursively
-                if (rule.applicableBackward(sequent)) {
-                    println("applying ${rule.javaClass}")
-                    val assumptionSequents = rule.applyBackward(sequent)
-                    println(assumptionSequents)
-                    readln()
-                    val assumptionProofs = assumptionSequents.map{findProof(it)}
-                    return ProofTree(sequent, assumptionProofs)
-                }
-            }
-            is GeneratingRule -> {
-                // Compute all targets
-                // Apply targets one by one (using the fact that every such rule produces ex. 1 top sequent)
-                val targets = rule.computeBackwardTargets(sequent)
-                val targetApplicationChain: MutableList<Sequent> = mutableListOf(sequent)
-                for (target in targets) {
-                    println("applying gen ${rule.javaClass}")
-                    val applicationResult = rule.applyBackwardToTarget(targetApplicationChain.last(), target)
-                    targetApplicationChain.add(applicationResult)
-                }
-                val proofOfLastSequent = findProof(targetApplicationChain.last())
-                targetApplicationChain.removeLast()
-                return targetApplicationChain.reversed().fold(proofOfLastSequent) {
-                    pf, sq -> ProofTree(sq, listOf(pf))
-                }
-            }
+    for (dischargingRule in dischargingRules) {
+        // Apply to any target and prove recursively
+        if (dischargingRule.applicableBackward(sequent)) {
+            println("applying ${dischargingRule.javaClass}")
+            val assumptionSequents = dischargingRule.applyBackward(sequent)
+            println(assumptionSequents)
+            readln()
+            val assumptionProofs = assumptionSequents.map{findProof(it)}
+            return ProofTree(sequent, assumptionProofs)
         }
     }
 
-    // if no valid rules, construct a Kripke countermodel (TODO)
-    return null
-}
+    val targetApplicationChain: MutableList<Sequent> = mutableListOf(sequent)
+    for (generatingRule in generatingRules) {
+        // Compute all targets
+        // Apply targets one by one (using the fact that every such rule produces ex. 1 top sequent)
+        val targets = generatingRule.computeBackwardTargets(sequent)
+        for (target in targets) {
+            println("applying gen ${generatingRule.javaClass}")
+            val applicationResult = generatingRule.applyBackwardToTarget(targetApplicationChain.last(), target)
+            println(applicationResult)
+            targetApplicationChain.add(applicationResult)
+        }
+    }
 
-/*
-Idea of rule application:
-Given a proof goal, if we have something that is unprovable (eg there are no applying rules),
-    the original sequent must be unprovable with the same Kripke countermodel.
-If the sequent is initial, construct a proof tree and notify parent sequent (by decrementing refcount).
-We apply discharging rules first, and then generating ones.
-Discharging rule: apply it to the first possible target, then turn both resulting sequents into proof obligations.
-Generating rule (left box/right diamond): create a sequent for each target application, and then add
-    these to a proof queue (where we only need to prove one sequent to succeed).
- */
+    if (sequent == targetApplicationChain.last()) return null  // No valid rules, there is a countermodel (extraction TODO)
+
+    val proofOfLastSequent = findProof(targetApplicationChain.last())
+    targetApplicationChain.removeLast()
+    return targetApplicationChain.reversed().fold(proofOfLastSequent) {
+            pf, sq -> ProofTree(sq, listOf(pf))
+    }
+}
