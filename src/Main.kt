@@ -23,6 +23,17 @@ fun main() {
         )
     )
 
-    findProof(axiomK)?.printTree()
-    findProof(example1)?.printTree()
+    val example2 = Sequent(
+        setOf(),
+        setOf(
+            LabelledFormula(
+                Diamond(Box(a)) impl Box(Diamond(a)),
+                world
+            )
+        )
+    )
+
+    findProof(axiomK).printTree()
+    findProof(example1).printTree()
+    findProof(example2).printTree() // No solution (K not sufficient, need directedness of Kripke model)
 }

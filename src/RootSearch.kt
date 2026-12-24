@@ -30,7 +30,7 @@ val generatingRules: List<GeneratingRule> = buildList {
     addAll(frameRules)
 }
 
-fun findProof(sequent: Sequent): ProofTree? {
+fun findProof(sequent: Sequent): ProofTree {
     if (sequent.isInitial()) return ProofTree(sequent, mutableListOf())
     for (dischargingRule in dischargingRules) {
         // Apply to any target and prove recursively
@@ -38,7 +38,6 @@ fun findProof(sequent: Sequent): ProofTree? {
             println("applying ${dischargingRule.javaClass}")
             val assumptionSequents = dischargingRule.applyBackward(sequent)
             println(assumptionSequents)
-            readln()
             val assumptionProofs = assumptionSequents.map{findProof(it)}
             return ProofTree(sequent, assumptionProofs)
         }
@@ -57,7 +56,7 @@ fun findProof(sequent: Sequent): ProofTree? {
         }
     }
 
-    if (sequent == targetApplicationChain.last()) return null  // No valid rules, there is a countermodel (extraction TODO)
+    if (targetApplicationChain.size == 1) return ProofTree(sequent,null)  // No valid rules, there is a countermodel (extraction TODO)
 
     val proofOfLastSequent = findProof(targetApplicationChain.last())
     targetApplicationChain.removeLast()
