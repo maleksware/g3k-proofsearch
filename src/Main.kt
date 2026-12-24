@@ -2,7 +2,8 @@ fun main() {
     val world = World("x")
     val a = Atomic("A")
     val b = Atomic("B")
-    val sequent = Sequent(
+
+    val axiomK = Sequent(
         setOf(),
         setOf(
             LabelledFormula(
@@ -11,5 +12,17 @@ fun main() {
             )
         )
     )
-    findProof(sequent)?.printTree()
+
+    val example1 = Sequent(
+        setOf(),
+        setOf(
+            LabelledFormula(
+                Box(a impl b) impl (Diamond(a) impl Diamond(b)),
+                world
+            )
+        )
+    )
+
+    findProof(axiomK)?.printTree()
+    findProof(example1)?.printTree()
 }
