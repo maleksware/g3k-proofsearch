@@ -1,7 +1,7 @@
 sealed class Rule
 
 // Discharging rules remove propositions. Enumerating all targets is not required.
-abstract class DischargingRule: Rule() {
+sealed class DischargingRule: Rule() {
     // Applies the rule backward, returning the collection of rule premises.
     abstract fun applyBackward(sequent: Sequent): List<Sequent>
     // Checks if the rule is applicable. Must be checked before the call to applyBackward().
@@ -10,7 +10,7 @@ abstract class DischargingRule: Rule() {
 
 // Generating rules only add propositions. Must have at most one sequent as the premise
 // (a current limitation of the proof queue concept)
-abstract class GeneratingRule: Rule() {
+sealed class GeneratingRule: Rule() {
     /**
      * Applies the rule to the target, returning the list of assumed sequents.
      */
@@ -130,5 +130,21 @@ object LeftAbsurd: DischargingRule() {
 
     override fun applicableBackward(sequent: Sequent): Boolean {
         return sequent.premises.any {it is LabelledFormula && it.formula is Absurd}
+    }
+}
+
+fun Rule.shortenedName(): String {
+    return when (this) {
+        is LeftConjunction -> "L &"
+        is RightConjunction -> "R &"
+        is LeftDisjunction -> "L |"
+        is RightDisjunction -> "R |"
+        is LeftImplication -> "L ->"
+        is RightImplication -> "R ->"
+        is LeftAbsurd -> "L ⊥"
+        is LeftBox -> "L N"
+        is RightBox -> "R N"
+        is LeftDiamond -> "L P"
+        is RightDiamond -> "R P"
     }
 }

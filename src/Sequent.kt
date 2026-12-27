@@ -8,11 +8,9 @@ class Sequent(val premises: Set<Proposition>, val conclusions: Set<Proposition>)
     }
 
     override fun toString(): String {
-        return ("{"
-                + premises.joinToString(", ")
-                + " |- "
+        return (premises.joinToString(", ")
+                + (if (premises.isNotEmpty()) " |- " else "|- ")
                 + conclusions.joinToString(", ")
-                + "}"
         )
     }
 }

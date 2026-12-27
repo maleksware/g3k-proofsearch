@@ -1,7 +1,14 @@
+import proofprint.printProofTree
+
 fun main() {
     val world = World("x")
     val a = Atomic("A")
     val b = Atomic("B")
+
+    val initialSequent = Sequent(
+        setOf(LabelledFormula(a, world)),
+        setOf(LabelledFormula(a, world))
+    )
 
     val axiomK = Sequent(
         setOf(),
@@ -33,7 +40,8 @@ fun main() {
         )
     )
 
-    findProof(axiomK).printTree()
-    findProof(example1).printTree()
-    findProof(example2).printTree() // No solution (K not sufficient, need directedness of Kripke model)
+    printProofTree(findProof(initialSequent))
+    printProofTree(findProof(axiomK))
+    printProofTree(findProof(example1))
+    printProofTree(findProof(example2))  // No solution (K not sufficient, need directedness of Kripke model)
 }
